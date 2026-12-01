@@ -1,0 +1,74 @@
+<section class="page-entete">
+  <div class="container">
+    <h1>Mes demandes</h1>
+    <p>Suivez la réponse des propriétaires à vos demandes de location.</p>
+  </div>
+</section>
+
+<div class="container">
+  @if (erreurSuppression) {
+  <div class="alert alert-danger" role="alert">
+    {{ erreurSuppression }}
+  </div>
+}
+  @if (errorMessage) {
+    <div class="alert alert-danger text-center">{{ errorMessage }}</div>
+  } @else if (chargement) {
+    <div class="vide"><div class="spinner-border text-secondary"></div></div>
+  } @else if (demandes.length === 0) {
+    <div class="carte-dari vide">
+      <i class="bi bi-send"></i>
+      <p>Vous n’avez encore envoyé aucune demande.</p>
+      <a routerLink="/" class="btn btn-brand">Parcourir les logements</a>
+    </div>
+  } @else {
+    @for (d of demandes | paginate: { itemsPerPage: 5, currentPage: p }; track d.id) {
+      <article class="carte-dari p-4 mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+          <div>
+            <h5 class="fw-bold mb-0">{{ d.logement.titre }}</h5>
+            <small class="text-muted">
+              <i class="bi bi-geo-alt me-1"></i>{{ d.logement.adresse }}, {{ d.logement.ville }}
+              · {{ d.logement.prix }} DT / mois
+            </small>
+          </div>
+          <span class="badge rounded-pill px-3 py-2" [class]="classeStatut(d.statut)">{{ libelles[d.statut] }}</span>
+        </div>
+
+        <div class="small mb-2">
+          <i class="bi bi-calendar-event me-1"></i>
+          Du {{ d.dateDebut | date: 'dd/MM/yyyy' }} au {{ d.dateFin | date: 'dd/MM/yyyy' }}
+          · envoyée le {{ d.date | date: 'dd/MM/yyyy' }}
+        </div>
+
+        <div class="p-3 rounded-3 bg-light" style="white-space: pre-wrap; overflow-wrap: anywhere;">{{ d.message }}</div>
+
+        @if (d.statut === 'ACCEPTEE' && d.logement.proprietaire) {
+          <div class="alert alert-success mt-3 mb-0">
+            <strong>Demande acceptée !</strong> Contactez le propriétaire :
+            {{ d.logement.proprietaire.prenom }} {{ d.logement.proprietaire.nom }} ·
+            <i class="bi bi-telephone"></i> {{ d.logement.proprietaire.telephone }} ·
+            <i class="bi bi-envelope"></i> {{ d.logement.proprietaire.email }}
+          </div>
+        }
+        @if (d.statut !== 'ACCEPTEE') {
+        <button
+          type="button"
+          class="btn btn-outline-danger btn-sm mt-3"
+          [disabled]="suppressionId !== null"
+          (click)="supprimer(d)">
+          <i class="bi bi-trash me-1"></i>
+          {{ suppressionId === d.id ? 'Suppression…' : 'Supprimer ma demande' }}
+        </button>
+        }
+      </article>
+    }
+
+    <pagination-controls
+      (pageChange)="p = $event"
+      previousLabel="Précédent"
+      nextLabel="Suivant"
+      [autoHide]="true">
+    </pagination-controls>
+  }
+</div>

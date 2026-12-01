@@ -1,0 +1,192 @@
+<section class="page-entete entete-proprietaire">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <h1>Mes logements</h1>
+      <p>Ajoutez, modifiez ou supprimez les logements que vous proposez.</p>
+    </div>
+    <button class="btn btn-accent" (click)="openAddModal()">
+      <i class="bi bi-plus-lg me-1"></i>Nouveau logement
+    </button>
+  </div>
+</section>
+
+<div class="container">
+  <div class="row mb-3">
+    <div class="col-md-6">
+      <input type="text"
+       class="form-control logements-recherche"
+       placeholder="Rechercher par titre, ville ou adresse..."
+       [(ngModel)]="keyword"
+       (ngModelChange)="p = 1">
+    </div>
+  </div>
+
+  @if (errorMessage) {
+    <div class="alert alert-danger text-center">{{ errorMessage }}</div>
+  } @else if (chargement) {
+    <div class="vide"><div class="spinner-border text-secondary"></div></div>
+  } @else if (logementsFiltres.length === 0) {
+    <div class="carte-dari vide">
+      <i class="bi bi-buildings"></i>
+      @if (logements.length === 0) {
+        Aucun logement pour le moment. Cliquez sur « Nouveau logement » pour ajouter le premier.
+      } @else {
+        Aucun logement ne correspond à votre recherche.
+      }
+    </div>
+  } @else {
+    <div class="carte-dari p-0 table-responsive">
+      <table class="table table-hover align-middle mb-0 table-proprietaire">
+        <thead >
+          <tr>
+            <th>Photo</th>
+            <th>Titre</th>
+            <th>Ville</th>
+            <th>Prix (DT)</th>
+            <th>Chambres</th>
+            <th>Statut</th>
+            <th class="text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (l of logementsFiltres | paginate: { itemsPerPage: 5, currentPage: p }; track l.id) {
+            <tr>
+              <td>
+                @if (l.photo) {
+                  <img class="miniature" [src]="l.photo" [alt]="l.titre">
+                } @else {
+                  <div class="miniature d-grid place-items-center text-muted" style="place-items:center">
+                    <i class="bi bi-image"></i>
+                  </div>
+                }
+              </td>
+              <td>
+                <div class="fw-semibold">{{ l.titre }}</div>
+                <div class="small text-muted">{{ l.adresse }}</div>
+              </td>
+              <td>{{ l.ville }}</td>
+              <td>{{ l.prix }}</td>
+              <td>{{ l.nombreChambres }}</td>
+              <td>
+                <span class="badge"
+                      [class.text-bg-success]="l.statut === 'DISPONIBLE'"
+                      [class.text-bg-secondary]="l.statut === 'LOUE'">
+                  {{ l.statut === 'DISPONIBLE' ? 'Disponible' : 'Loué' }}
+                </span>
+              </td>
+              <td class="text-center text-nowrap">
+                <button class="btn btn-sm btn-outline-primary me-2" title="Modifier" (click)="openEditModal(l)">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger" title="Supprimer" (click)="openDeleteModal(l)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <pagination-controls
+      (pageChange)="p = $event"
+      previousLabel="Précédent"
+      nextLabel="Suivant"
+      [autoHide]="true">
+    </pagination-controls>
+  }
+</div>
+
+<!-- Modal : ajouter / modifier un logement -->
+<div class="modal fade" id="logementModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <form class="modal-content" #logementForm="ngForm" (ngSubmit)="onSubmit(logementForm)">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">
+            {{ formulaire.id ? 'Modifier le logement' : 'Ajouter un logement' }}
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="titre">Titre</label>
+              <input id="titre" name="titre" class="form-control" [(ngModel)]="formulaire.titre" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="ville">Ville</label>
+              <input id="ville" name="ville" class="form-control" [(ngModel)]="formulaire.ville" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="adresse">Adresse</label>
+              <input id="adresse" name="adresse" class="form-control" [(ngModel)]="formulaire.adresse" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="prix">Prix (DT / mois)</label>
+              <input id="prix" type="number" name="prix" min="1" step="0.01" class="form-control"
+                     [(ngModel)]="formulaire.prix" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="chambres">Chambres</label>
+              <input id="chambres" type="number" name="nombreChambres" min="0" step="1" class="form-control"
+                     [(ngModel)]="formulaire.nombreChambres" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="statut">Statut</label>
+              <select id="statut" name="statut" class="form-select" [(ngModel)]="formulaire.statut">
+                <option value="DISPONIBLE">Disponible</option>
+                <option value="LOUE">Loué</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="photo">Photo du logement</label>
+              <input id="photo" type="file" accept="image/*" class="form-control" (change)="choisirPhoto($event)">
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="description">Description</label>
+              <textarea id="description" name="description" rows="3" class="form-control"
+                        [(ngModel)]="formulaire.description" required></textarea>
+            </div>
+
+            @if (formulaire.photo) {
+              <div class="col-12 d-flex align-items-end gap-3">
+                <img [src]="formulaire.photo" alt="Aperçu de la photo" class="apercu-photo">
+                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="retirerPhoto()">
+                  Retirer la photo
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" class="btn btn-accent" [disabled]="logementForm.invalid || envoiEnCours">
+            {{ envoiEnCours ? 'Enregistrement...' : 'Enregistrer' }}
+          </button>
+        </div>
+      </form>
+
+  </div>
+</div>
+
+<!-- Modal : confirmation de suppression -->
+<div class="modal fade" id="supprimerLogementModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title">Confirmation de suppression</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-1">Voulez-vous supprimer le logement <strong>{{ aSupprimer?.titre }}</strong> ?</p>
+        <p class="small text-muted mb-0">Les demandes de location liées à ce logement seront aussi supprimées.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+        <button type="button" class="btn btn-danger" (click)="confirmDelete()">Supprimer</button>
+      </div>
+    </div>
+  </div>
+</div>

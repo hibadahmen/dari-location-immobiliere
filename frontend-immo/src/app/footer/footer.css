@@ -1,0 +1,34 @@
+.footer-dari {
+  margin-top: 3rem;
+  background: linear-gradient(rgb(10 30 48 / 94%), rgb(10 30 48 / 94%)), url('/footer-image.jpg') center / cover;
+  color: white;
+}
+
+.footer-texte {
+  color: rgb(255 255 255 / 70%);
+}
+
+.footer-titre {
+  color: rgb(255 255 255 / 55%);
+  letter-spacing: 0.08em;
+}
+
+.footer-dari a:not(.btn) {
+  color: rgb(255 255 255 / 80%);
+  text-decoration: none;
+  line-height: 2;
+}
+
+.footer-dari a:not(.btn):hover {
+  color: white;
+  text-decoration: underline;
+}
+
+.text-accent {
+  color: var(--accent);
+}
+
+.footer-bas {
+  border-top: 1px solid rgb(255 255 255 / 12%);
+  color: rgb(255 255 255 / 60%);
+}

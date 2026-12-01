@@ -1,0 +1,105 @@
+<section class="page-entete">
+  <div class="container">
+    <h1>À propos de Dari</h1>
+    <p>Une plateforme simple pour mettre en relation propriétaires et locataires.</p>
+  </div>
+</section>
+
+<div class="container">
+  <section class="apropos-dari" aria-labelledby="titre-apropos">
+  <div class="container apropos-contenu">
+
+    <div class="apropos-texte">
+      <p class="apropos-label">À propos de Dari</p>
+      <h1 id="titre-apropos">Qui sommes-nous ?</h1>
+
+      <p class="apropos-description">
+        Dari met en relation les propriétaires et les locataires.
+        Trouvez un appartement ou une maison selon votre ville et votre
+        budget, choisissez vos dates et envoyez votre demande directement
+        au propriétaire.
+      </p>
+
+      <a routerLink="/" fragment="catalogue" class="btn apropos-bouton">
+        Voir les logements <span aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <div class="apropos-photos">
+      <img class="apropos-maison"
+           src="/maison-accueil.png"
+           alt="Maison contemporaine aux grandes baies vitrées">
+
+      <img class="apropos-salon"
+           src="/salon.png"
+           alt="Salon lumineux avec mezzanine">
+
+      <input type="checkbox"
+             class="apropos-bascule"
+             id="afficher-salon"
+             aria-label="Afficher le salon en grand">
+
+      <label for="afficher-salon" class="apropos-fleche" aria-hidden="true">
+        <span>→</span>
+      </label>
+    </div>
+
+  </div>
+</section>
+
+  <div class="row g-4 mb-5">
+    <div class="col-md-4">
+      <div class="carte-dari p-4 h-100">
+        <i class="bi bi-search fs-2 text-success"></i>
+        <h5 class="fw-bold mt-2">Recherche simple</h5>
+        <p class="text-muted mb-0">Filtrez les logements par ville et par budget en un instant.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="carte-dari p-4 h-100">
+        <i class="bi bi-check-circle fs-2 text-success"></i>
+        <h5 class="fw-bold mt-2">Disponibilité visible</h5>
+        <p class="text-muted mb-0">Le statut de chaque logement (disponible ou loué) est toujours à jour.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="carte-dari p-4 h-100">
+        <i class="bi bi-envelope-check fs-2 text-success"></i>
+        <h5 class="fw-bold mt-2">Suivi des demandes</h5>
+        <p class="text-muted mb-0">Retrouvez le statut de vos demandes : en attente, acceptée ou refusée.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="fw-bold mb-3">Comment ça marche ?</h3>
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="carte-dari p-4 h-100">
+        <h5 class="fw-bold"><i class="bi bi-person me-2 text-success"></i>Vous êtes locataire</h5>
+        <ol class="text-muted mb-0">
+          <li>Créez votre compte locataire.</li>
+          <li>Parcourez les logements publiés par les propriétaires.</li>
+          <li>Envoyez une demande avec vos dates et un message.</li>
+          <li>Suivez la réponse dans « Mes demandes ».</li>
+        </ol>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="carte-dari p-4 h-100">
+        <h5 class="fw-bold"><i class="bi bi-buildings me-2 text-success"></i>Vous êtes propriétaire</h5>
+        <ol class="text-muted mb-0">
+          <li>Créez votre compte propriétaire.</li>
+          <li>Ajoutez vos logements avec photo, prix et description.</li>
+          <li>Recevez un email à chaque nouvelle demande.</li>
+          <li>Acceptez ou refusez depuis « Demandes reçues ».</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  @if (!auth.isLoggedIn()) {
+    <div class="text-center mt-5">
+      <a routerLink="/inscription" class="btn btn-accent btn-lg">Créer un compte</a>
+    </div>
+  }
+</div>

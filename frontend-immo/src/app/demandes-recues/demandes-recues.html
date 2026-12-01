@@ -1,0 +1,104 @@
+<section class="page-entete">
+  <div class="container">
+    <h1>Demandes reçues</h1>
+    <p>Les locataires intéressés par vos logements. Acceptez ou refusez chaque demande.</p>
+  </div>
+</section>
+
+<div class="container">
+  <!-- Filtres par statut -->
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <button class="btn btn-sm" [class.btn-brand]="filtre === 'TOUTES'" [class.btn-outline-secondary]="filtre !== 'TOUTES'"
+            (click)="changerFiltre('TOUTES')">Toutes ({{ demandes.length }})</button>
+    <button class="btn btn-sm" [class.btn-brand]="filtre === 'EN_ATTENTE'" [class.btn-outline-secondary]="filtre !== 'EN_ATTENTE'"
+            (click)="changerFiltre('EN_ATTENTE')">En attente ({{ compter('EN_ATTENTE') }})</button>
+    <button class="btn btn-sm" [class.btn-brand]="filtre === 'ACCEPTEE'" [class.btn-outline-secondary]="filtre !== 'ACCEPTEE'"
+            (click)="changerFiltre('ACCEPTEE')">Acceptées ({{ compter('ACCEPTEE') }})</button>
+    <button class="btn btn-sm" [class.btn-brand]="filtre === 'REJETEE'" [class.btn-outline-secondary]="filtre !== 'REJETEE'"
+            (click)="changerFiltre('REJETEE')">Refusées ({{ compter('REJETEE') }})</button>
+  </div>
+
+  @if (errorMessage) {
+    <div class="alert alert-danger text-center">{{ errorMessage }}</div>
+  } @else if (chargement) {
+    <div class="vide"><div class="spinner-border text-secondary"></div></div>
+  } @else if (demandesFiltrees.length === 0) {
+    <div class="carte-dari vide">
+      <i class="bi bi-inbox"></i>Aucune demande pour le moment.
+    </div>
+  } @else {
+    @for (d of demandesFiltrees | paginate: { itemsPerPage: 5, currentPage: p }; track d.id) {
+      <article class="carte-dari p-4 mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+          <div>
+            <h5 class="fw-bold mb-0">{{ d.logement.titre }}</h5>
+            <small class="text-muted">{{ d.logement.ville }} · demande du {{ d.date | date: 'dd/MM/yyyy' }}</small>
+          </div>
+          <span class="badge rounded-pill px-3 py-2" [class]="classeStatut(d.statut)">{{ libelles[d.statut] }}</span>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-5">
+            <div class="fw-semibold"><i class="bi bi-person me-1"></i>{{ d.locataire.prenom }} {{ d.locataire.nom }}</div>
+            <div class="small"><i class="bi bi-envelope me-1"></i>{{ d.locataire.email }}</div>
+            <div class="small"><i class="bi bi-telephone me-1"></i>{{ d.locataire.telephone }}</div>
+            <div class="small mt-2">
+              <i class="bi bi-calendar-event me-1"></i>
+              Du {{ d.dateDebut | date: 'dd/MM/yyyy' }} au {{ d.dateFin | date: 'dd/MM/yyyy' }}
+            </div>
+          </div>
+          <div class="col-md-7">
+            <div class="p-3 rounded-3 bg-light" style="white-space: pre-wrap; overflow-wrap: anywhere;">{{ d.message }}</div>
+          </div>
+        </div>
+
+        @if (d.statut === 'EN_ATTENTE') {
+          <div class="d-flex gap-2 justify-content-end mt-3">
+            <button class="btn btn-outline-danger btn-sm" (click)="ouvrirConfirmation(d, 'REFUSER')">
+              <i class="bi bi-x-lg me-1"></i>Refuser
+            </button>
+            <button class="btn btn-accent btn-sm" (click)="ouvrirConfirmation(d, 'ACCEPTER')">
+              <i class="bi bi-check-lg me-1"></i>Accepter
+            </button>
+          </div>
+        }
+      </article>
+    }
+
+    <pagination-controls
+      (pageChange)="p = $event"
+      previousLabel="Précédent"
+      nextLabel="Suivant"
+      [autoHide]="true">
+    </pagination-controls>
+  }
+</div>
+
+<!-- Modal : confirmation -->
+<div class="modal fade" id="confirmDemandeModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header text-white" [class.bg-success]="action === 'ACCEPTER'" [class.bg-danger]="action === 'REFUSER'">
+        <h5 class="modal-title">{{ action === 'ACCEPTER' ? 'Accepter la demande' : 'Refuser la demande' }}</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+      <div class="modal-body">
+        @if (selection; as s) {
+          <p class="mb-1">
+            {{ action === 'ACCEPTER' ? 'Accepter' : 'Refuser' }} la demande de
+            <strong>{{ s.locataire.prenom }} {{ s.locataire.nom }}</strong>
+            pour <strong>{{ s.logement.titre }}</strong> ?
+          </p>
+          @if (action === 'ACCEPTER') {
+            <p class="small text-muted mb-0">Le logement passera au statut « Loué ».</p>
+          }
+        }
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+        <button type="button" class="btn" [class.btn-success]="action === 'ACCEPTER'"
+                [class.btn-danger]="action === 'REFUSER'" (click)="confirmer()">Confirmer</button>
+      </div>
+    </div>
+  </div>
+</div>

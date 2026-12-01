@@ -1,0 +1,157 @@
+<!-- Bandeau d'accueil + recherche -->
+<section class="hero dari-hero">
+  <div class="container dari-hero-texte">
+    <h1>Trouvez votre<br>prochain logement</h1>
+    <p class="mt-3 fs-5">Recherchez une location selon votre ville et votre budget.</p>
+    @if (!auth.isLoggedIn()) {
+      <a routerLink="/inscription" class="btn btn-accent btn-lg mt-2">Créer un compte gratuit</a>
+    }
+  </div>
+</section>
+
+<div class="container">
+  <div class="carte-dari recherche">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label fw-semibold" for="ville">Ville ou titre</label>
+        <input id="ville" type="text" class="form-control" placeholder="Ex. Djerba"
+               [(ngModel)]="ville" (ngModelChange)="p = 1">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label fw-semibold" for="prixMax">Budget maximum (DT / mois)</label>
+        <input id="prixMax" type="number" min="0" class="form-control" placeholder="Ex. 900"
+               [(ngModel)]="prixMax" (ngModelChange)="p = 1">
+      </div>
+      <div class="col-md-3 d-grid">
+        <button type="button" class="btn btn-outline-secondary" (click)="reinitialiserFiltres()">
+          <i class="bi bi-arrow-counterclockwise me-1"></i>Réinitialiser
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Liste des logements -->
+  <div class="d-flex justify-content-between align-items-end mt-5 mb-3">
+    <h2 class="h3 mb-0 fw-bold" id="catalogue">Logements à louer</h2>
+    <span class="text-muted">{{ logementsFiltres.length }} résultat(s)</span>
+  </div>
+
+  @if (errorMessage) {
+    <div class="alert alert-danger text-center">{{ errorMessage }}</div>
+  } @else if (chargement) {
+    <div class="vide"><div class="spinner-border text-secondary"></div></div>
+  } @else if (logementsFiltres.length === 0) {
+    <div class="carte-dari vide">
+      <i class="bi bi-search"></i>
+      @if (logements.length === 0) {
+        Aucun logement publié pour le moment.
+      } @else {
+        Aucun logement ne correspond à vos critères.
+      }
+    </div>
+  } @else {
+    <div class="row g-4">
+      @for (logement of logementsFiltres | paginate: { itemsPerPage: 6, currentPage: p }; track logement.id) {
+        <div class="col-sm-6 col-lg-4">
+          <app-carte-logement [logement]="logement">
+            <button type="button" class="btn btn-brand w-100" (click)="voir(logement)">
+              <i class="bi bi-eye me-1"></i>
+              {{ logement.statut === 'DISPONIBLE' ? 'Voir / Demander' : 'Voir le détail' }}
+            </button>
+          </app-carte-logement>
+        </div>
+      }
+    </div>
+
+    <pagination-controls
+      (pageChange)="p = $event"
+      previousLabel="Précédent"
+      nextLabel="Suivant"
+      [autoHide]="true">
+    </pagination-controls>
+  }
+</div>
+
+<!-- Fenetre : details du logement + demande de location -->
+<div class="modal fade" id="detailLogementModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      @if (choisi; as l) {
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">{{ l.titre }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+
+        <div class="modal-body">
+          @if (l.photo) {
+            <img [src]="l.photo" [alt]="l.titre" class="img-fluid rounded-3 mb-3 w-100"
+                 style="max-height: 320px; object-fit: cover;">
+          }
+
+          <div class="d-flex flex-wrap gap-3 mb-2 text-muted">
+            <span><i class="bi bi-geo-alt me-1"></i>{{ l.adresse }}, {{ l.ville }}</span>
+            <span><i class="bi bi-door-open me-1"></i>{{ l.nombreChambres }} chambre(s)</span>
+            @if (l.proprietaire) {
+              <span><i class="bi bi-person me-1"></i>Propriétaire : {{ l.proprietaire.prenom }} {{ l.proprietaire.nom }}</span>
+            }
+          </div>
+          <p>{{ l.description }}</p>
+          <p class="fs-4 fw-bold mb-3" style="color: var(--brand)">{{ l.prix }} DT <small class="fs-6 text-muted">/ mois</small></p>
+
+          <hr>
+
+          @if (l.statut !== 'DISPONIBLE') {
+            <div class="alert alert-secondary mb-0">Ce logement est déjà loué.</div>
+          } @else if (!auth.isLoggedIn()) {
+            <div class="alert alert-info d-flex justify-content-between align-items-center mb-0">
+              <span>Connectez-vous pour envoyer une demande de location.</span>
+              <button type="button" class="btn btn-brand btn-sm" (click)="allerConnexion()">Se connecter</button>
+            </div>
+          } @else if (auth.estProprietaire()) {
+            <div class="alert alert-warning mb-0">
+              Les comptes propriétaires ne peuvent pas envoyer de demande.
+            </div>
+          } @else {
+            <h6 class="fw-bold">Envoyer une demande de location</h6>
+            <form #demandeForm="ngForm" (ngSubmit)="envoyerDemande()">
+              <div class="row g-3">
+                <div class="col-sm-6">
+                  <label class="form-label" for="dateDebut">Date de début</label>
+                  <input id="dateDebut" type="date" name="dateDebut" class="form-control"
+                         [attr.min]="aujourdhui" [(ngModel)]="formulaire.dateDebut" required>
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label" for="dateFin">Date de fin</label>
+                  <input id="dateFin" type="date" name="dateFin" class="form-control"
+                         [attr.min]="formulaire.dateDebut || aujourdhui"
+                         [(ngModel)]="formulaire.dateFin" required>
+                </div>
+              </div>
+
+              @if (datesInvalides) {
+                <div class="text-danger small mt-2">
+                  La date de fin doit être égale ou postérieure à la date de début.
+                </div>
+              }
+
+              <div class="mt-3">
+                <label class="form-label" for="message">Message au propriétaire</label>
+                <textarea id="message" name="message" rows="3" class="form-control"
+                          placeholder="Présentez-vous en quelques mots..."
+                          [(ngModel)]="formulaire.message" required></textarea>
+              </div>
+
+              <div class="text-end mt-3">
+                <button type="submit" class="btn btn-accent"
+                        [disabled]="demandeForm.invalid || datesInvalides || !formulaire.message.trim() || envoiEnCours">
+                  <i class="bi bi-send me-1"></i>
+                  {{ envoiEnCours ? 'Envoi en cours...' : 'Envoyer la demande' }}
+                </button>
+              </div>
+            </form>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

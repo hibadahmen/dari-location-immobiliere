@@ -1,0 +1,33 @@
+<article class="carte-dari logement-carte">
+  <div class="logement-photo">
+    @if (logement.photo) {
+      <img [src]="logement.photo" [alt]="logement.titre" loading="lazy">
+    } @else {
+      <div class="sans-photo"><i class="bi bi-image"></i></div>
+    }
+    <span class="badge logement-statut"
+          [class.text-bg-success]="logement.statut === 'DISPONIBLE'"
+          [class.text-bg-secondary]="logement.statut === 'LOUE'">
+      {{ logement.statut === 'DISPONIBLE' ? 'Disponible' : 'Loué' }}
+    </span>
+  </div>
+
+  <div class="logement-corps">
+    <h3 class="logement-titre">{{ logement.titre }}</h3>
+    <div class="logement-adresse">
+      <i class="bi bi-geo-alt me-1"></i>{{ logement.adresse }}, {{ logement.ville }}
+    </div>
+    <div class="logement-meta">
+      <i class="bi bi-door-open me-1"></i>{{ logement.nombreChambres }} chambre(s)
+      @if (logement.proprietaire) {
+        <span class="ms-2"><i class="bi bi-person me-1"></i>{{ logement.proprietaire.prenom }}</span>
+      }
+    </div>
+    <p class="logement-description mb-1">{{ logement.description }}</p>
+    <div class="logement-prix">{{ logement.prix }} DT <small>/ mois</small></div>
+  </div>
+
+  <div class="logement-actions">
+    <ng-content></ng-content>
+  </div>
+</article>

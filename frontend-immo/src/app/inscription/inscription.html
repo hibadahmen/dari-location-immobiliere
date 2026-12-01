@@ -1,0 +1,75 @@
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-9 col-lg-6">
+      <div class="carte-dari p-4 p-md-5">
+        <div class="text-center mb-4">
+          <h2 class="h3 fw-bold">Créer un compte</h2>
+          <p class="text-muted mb-0">Rejoignez Dari en quelques secondes</p>
+        </div>
+
+        <form #form="ngForm" (ngSubmit)="onSubmit(form)">
+          <!-- Choix du type de compte -->
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <button type="button" class="btn w-100 py-3"
+                      [class.btn-brand]="utilisateur.role === 'LOCATAIRE'"
+                      [class.btn-outline-secondary]="utilisateur.role !== 'LOCATAIRE'"
+                      (click)="choisirRole('LOCATAIRE')">
+                <i class="bi bi-person d-block fs-4"></i>Locataire
+              </button>
+            </div>
+            <div class="col-6">
+              <button type="button" class="btn w-100 py-3"
+                      [class.btn-brand]="utilisateur.role === 'PROPRIETAIRE'"
+                      [class.btn-outline-secondary]="utilisateur.role !== 'PROPRIETAIRE'"
+                      (click)="choisirRole('PROPRIETAIRE')">
+                <i class="bi bi-buildings d-block fs-4"></i>Propriétaire
+              </button>
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label class="form-label" for="prenom">Prénom</label>
+              <input id="prenom" name="prenom" class="form-control" [(ngModel)]="utilisateur.prenom" required>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label" for="nom">Nom</label>
+              <input id="nom" name="nom" class="form-control" [(ngModel)]="utilisateur.nom" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="email">Adresse email</label>
+              <input id="email" type="email" name="email" class="form-control"
+                     [(ngModel)]="utilisateur.email" required email>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="telephone">Téléphone</label>
+              <input id="telephone" type="tel" name="telephone" class="form-control"
+                     [(ngModel)]="utilisateur.telephone" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="motDePasse">Mot de passe</label>
+              <input id="motDePasse" type="password" name="motDePasse" class="form-control"
+                     autocomplete="new-password" minlength="4"
+                     [(ngModel)]="utilisateur.motDePasse" required>
+              <div class="form-text">4 caractères minimum.</div>
+            </div>
+          </div>
+
+          @if (error) {
+            <div class="alert alert-danger py-2 mt-3" role="alert">{{ error }}</div>
+          }
+
+          <button type="submit" class="btn btn-accent w-100 mt-4"
+                  [disabled]="form.invalid || envoiEnCours">
+            {{ envoiEnCours ? 'Inscription en cours...' : 'Créer mon compte' }}
+          </button>
+        </form>
+
+        <p class="text-center text-muted mt-4 mb-0">
+          Déjà inscrit ? <a routerLink="/connexion">Connectez-vous</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

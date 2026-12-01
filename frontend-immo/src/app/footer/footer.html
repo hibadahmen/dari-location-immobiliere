@@ -1,0 +1,39 @@
+<footer class="footer-dari">
+  <div class="container py-5">
+    <div class="row g-4">
+      <div class="col-md-5">
+        <div class="d-flex align-items-center gap-2 mb-3 fs-4 fw-bold">
+          <i class="bi bi-house-heart-fill text-accent"></i> Dari
+        </div>
+        <p class="footer-texte mb-0">
+          Trouvez votre prochain logement ou proposez le vôtre en quelques clics :
+          les propriétaires publient, les locataires envoient leur demande.
+        </p>
+      </div>
+
+      <div class="col-6 col-md-3">
+        <h6 class="text-uppercase small footer-titre">Navigation</h6>
+        <ul class="list-unstyled mb-0">
+          <li><a routerLink="/">Logements</a></li>
+          <li><a routerLink="/a-propos">À propos</a></li>
+          <li><a routerLink="/contact">Contact</a></li>
+        </ul>
+      </div>
+
+      <div class="col-6 col-md-4">
+        <h6 class="text-uppercase small footer-titre">Une question ?</h6>
+        <p class="footer-texte">Écrivez-nous, nous répondons rapidement.</p>
+        <a routerLink="/contact" class="btn btn-accent btn-sm">
+          Nous contacter <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bas">
+    <div class="container py-3 d-flex flex-column flex-sm-row justify-content-between small">
+      <span>© {{ annee }} Dari. Tous droits réservés.</span>
+      <span>Location immobilière entre particuliers</span>
+    </div>
+  </div>
+</footer>
